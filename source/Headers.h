@@ -27,6 +27,10 @@
 #include "ecs/ComponentManager.h"
 
 
+// Physics
+#include "Physics/Physics.h"
+
+
 
 
 

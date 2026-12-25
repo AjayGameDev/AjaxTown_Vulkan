@@ -58,6 +58,17 @@ struct Vector3
 
 	void Normalize()
 	{
+		float m = Magnitude();
+
+		if (m<= 1e-6f) // 1 = base,  e-6 = 10 to the power -6, f = treat it as float instead of double so 1e-6f = 1 * 10^-6 f = 0.000001f and 1e6f = 1 million in float and 1e6 = 1 million in double
+			return;
+
+		m = 1/m;
+
+		x *= m;
+		y *= m;
+		z *= m;
+		/*
 		float inverseMagnitude;
 		inverseMagnitude = InverseSqrtFast(x * x + y * y + z * z);
 
@@ -67,7 +78,12 @@ struct Vector3
 			y *= inverseMagnitude;
 			z *= inverseMagnitude;
 		}
+		*/
+	}
 
+	float Magnitude()
+	{
+		return std::sqrtf(x*x + y*y + z*z);
 	}
 
 	const Vector3 operator+(const Vector3 & other) const
@@ -162,6 +178,183 @@ struct Vector3
 	}
 
 };
+
+
+
+
+
+
+
+
+
+struct Vector3_double
+{
+	double x, y, z;
+
+	Vector3_double()
+	{
+		x = 0;
+		y = 0;
+		z = 0;
+	}
+
+	Vector3_double(double value)
+	{
+		x = value;
+		y = value;
+		z = value;
+	}
+
+	Vector3_double(double a,double b,double c)
+	{
+		x = a;
+		y = b;
+		z = c;
+	}
+
+	Vector3 ToVector3()
+	{
+		return Vector3
+		(
+			static_cast<float>(x) ,
+			static_cast<float>(y),
+			static_cast<float>(z)
+		);
+	}
+	void Normalize()
+	{
+		double m = Magnitude();
+
+		if (m<= 1e-6f) // 1 = base,  e-6 = 10 to the power -6, f = treat it as float instead of double so 1e-6f = 1 * 10^-6 f = 0.000001f and 1e6f = 1 million in float and 1e6 = 1 million in double
+			return;
+
+		m = 1/m;
+
+		x *= m;
+		y *= m;
+		z *= m;
+
+	}
+
+	double Magnitude()
+	{
+		return std::sqrt(x*x + y*y + z*z);
+	}
+
+	const Vector3_double operator+(const Vector3_double & other) const
+	{
+		return Vector3_double
+		(
+			x + other.x,
+			y + other.y,
+			z + other.z
+		);
+	}
+
+	const Vector3_double operator+(const Vector3 & other) const
+	{
+		return Vector3_double
+		(
+			x + other.x,
+			y + other.y,
+			z + other.z
+		);
+	}
+
+	static Vector3_double Cross(const Vector3_double& a, const Vector3_double& b)
+	{
+		return Vector3_double
+		(
+			a.y * b.z - a.z * b.y,  // x-component
+			a.z * b.x - a.x * b.z,  // y-component
+			a.x * b.y - a.y * b.x   // z-component
+		);
+	}
+
+	static double Dot(const Vector3_double& a, const Vector3_double& b)
+	{
+		return
+				a.x * b.x +
+				a.y * b.y +
+				a.z * b.z;
+	}
+	// ---------------------------------------------  Operator Overloading  --------------------------------------------------
+	Vector3_double operator+(const Vector3_double& other)
+	{
+		return Vector3_double
+		(
+			x + other.x,
+			y + other.y,
+			z + other.z
+		);
+	}
+
+
+	Vector3_double operator-(const Vector3_double& other)
+	{
+		return Vector3_double
+		(
+			x - other.x,
+			y - other.y,
+			z - other.z
+		);
+	}
+
+	Vector3_double operator*(const Vector3_double& other)
+	{
+		return Vector3_double
+		(
+			x * other.x,
+			y * other.y,
+			z * other.z
+		);
+	}
+
+	Vector3_double operator*(const double other)
+	{
+		return Vector3_double
+		(
+			x * other,
+			y * other,
+			z * other
+		);
+	}
+
+	Vector3_double operator/(const Vector3_double& other)
+	{
+		return Vector3_double
+		(
+			x / other.x,
+			y / other.y,
+			z / other.z
+		);
+	}
+
+	Vector3_double operator/(const double other)
+	{
+		if (other==0)
+			throw std::runtime_error("Can't divide this vector by 0");
+		return Vector3_double
+		(
+			x / other,
+			y / other,
+			z / other
+		);
+	}
+
+};
+
+
+
+
+
+
+
+
+
+
+
+
 
 //-----------------------------------------------------------------------  Vector 4
 

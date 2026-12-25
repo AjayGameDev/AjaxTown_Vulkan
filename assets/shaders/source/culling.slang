@@ -104,8 +104,8 @@ void main(uint3 dispatchThreadID: SV_DispatchThreadID)
     drawCommands[id].firstIndex = mesh.indexOffset;
     drawCommands[id].vertexOffset = mesh.vertexOffset;
     drawCommands[id].instanceCount = mesh.instanceCount;
-    // drawCommands[id].firstInstance  =  mesh.firstInstance;
-    drawCommands[id].firstInstance = mesh.materialIndex;
+    drawCommands[id].firstInstance  =  id;
+    //drawCommands[id].firstInstance = mesh.materialIndex;
 
     InterlockedAdd(drawCount[0], 1);
 

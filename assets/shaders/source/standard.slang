@@ -112,7 +112,9 @@ vec4 fragmentMain(VertexOutput input) : SV_Target
 
 
     // use this for displaying normal map info other wise it will be dark blue(which is correct but for calculations) 
-    finalColor = vec4(normal.xyz * .5f + .5f,1.0f);
+    //finalColor = vec4(normal.xyz * .5f + .5f,1.0f);
+
+    finalColor = vec4(.5f, .5f, .5f, 1.0f);
 
     return finalColor; 
 }

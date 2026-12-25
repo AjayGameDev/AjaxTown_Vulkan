@@ -40,19 +40,48 @@ int main(int argc,char* argv[])
 
     };
 
-    //Model model_revolver("Webley.obj");
-    //Model model_shotgun("Shotgun.obj");
-    Model model_shotgun ("shotgun.glb");
-    Model model_revolver("webley.glb");
-    Mesh mesh_shotgun{},mesh_revolver{};
-    Material material_shotgun{},material_revolver{};
-    Sampler sampler(context);
- 
+
     std::vector<Vertex_Standard> vertices;
     std::vector<uint32_t> indices;
     std::vector<Mesh> meshes;
     std::vector<Material> materials;
     std::vector<Sampler> samplers;
+
+    uint32_t totalSpheres = 20;
+
+    Model model_sphere("sphere.glb");
+    for (int i = 0; i < totalSpheres; ++i)
+    {
+        Mesh mesh_sphere;
+        mesh_sphere.indexCount    = model_sphere.GetIndices().size();
+        mesh_sphere.indexOffset   = indices.size();
+        mesh_sphere.vertexOffset  = vertices.size();
+        mesh_sphere.instanceCount = 1;
+        mesh_sphere.firstInstance = 0;
+        mesh_sphere.materialIndex = 0;
+
+
+
+        meshes.push_back(mesh_sphere);
+    }
+
+    materials.emplace_back(Material());
+    materials.emplace_back(Material());
+    samplers.emplace_back(Sampler(context));
+
+    vertices.insert(vertices.end(),model_sphere.GetVertices().begin(),model_sphere.GetVertices().end());
+    indices.insert(indices.end(),model_sphere.GetIndices().begin(),model_sphere.GetIndices().end());
+
+    /*
+    //Model model_revolver("Webley.obj");
+    //Model model_shotgun("Shotgun.obj");
+    Model model_shotgun ("sphere.glb");
+    Model model_revolver("revolver.glb");
+    Mesh mesh_shotgun{},mesh_revolver{};
+    Material material_shotgun{},material_revolver{};
+    Sampler sampler(context);
+ 
+
 
 
 
@@ -82,6 +111,8 @@ int main(int argc,char* argv[])
 
     samplers.push_back(std::move(sampler));
 
+    */
+
     Camera camera; // main camera
     float deltaX = 0,deltaY = 0,targetDistance = -1.0f;
     float x = 0 ,y = 0,z = 0;
@@ -90,10 +121,18 @@ int main(int argc,char* argv[])
 
     camera.GenerateViewProjectionMatrix(transform_camera);
 
+
+
     std::vector<Transform> transforms;
-    Transform transform_shotgun(0,0,0,1),transform_revolver(0,0,0,0); // object transform
-    transforms.push_back(transform_shotgun);
-    transforms.push_back(transform_revolver);
+    transforms.reserve(totalSpheres);
+    for (int i = 0; i < totalSpheres; ++i)
+    {
+        transforms.emplace_back(0,0,0,1);
+    }
+
+    //Transform transform_shotgun(0,0,0,1),transform_revolver(0,0,0,1); // object transform
+    //transforms.push_back(transform_shotgun);
+    //transforms.push_back(transform_revolver);
 
     const size_t vertexBufferSize                =    sizeof(Vertex_Standard)  * vertices.size();
     const size_t indexBufferSize                 =    sizeof(uint32_t)  * indices.size();
@@ -266,7 +305,7 @@ int main(int argc,char* argv[])
                                              .AddDescriptorSetLayout(descriptor.GetComputeSetLayout())
                                              .Build(context);
 
-    GameTime time;
+
 
     //************************************************************************************************************************************************************************
 
@@ -274,9 +313,9 @@ int main(int argc,char* argv[])
     Entity player = entityManager.CreateEntity();
     Entity enemy  = entityManager.CreateEntity();
 
-    std::cout << "\nplayer: " << player;
-    std::cout << "\nenemy: "  << enemy;
-    std::cout << "\nTotal Entities: " << entityManager.GetEntityCount();
+    //std::cout << "\nplayer: " << player;
+    //std::cout << "\nenemy: "  << enemy;
+    //std::cout << "\nTotal Entities: " << entityManager.GetEntityCount();
     Transform player_transform{0,0,0};
     Transform enemy_transform{1,1,1};
 
@@ -286,12 +325,12 @@ int main(int argc,char* argv[])
     Transform& temp = components_transform.GetComponent(1);
     temp.positionScale = {4,4,4,1};
 
-    components_transform.DebugInfo(std::cout);
+    //components_transform.DebugInfo(std::cout);
 
     ComponentManager<Camera> components_camera;
     Camera playerCamera;
     components_camera.AddComponent(player,playerCamera);
-    components_camera.DebugInfo(std::cout);
+    //components_camera.DebugInfo(std::cout);
 
     Vector3 position(0,0,-1);
     // orbiting camera controls
@@ -300,7 +339,28 @@ int main(int argc,char* argv[])
     float panSpeed = 0.001f;
     bool focusCameraPressed = false;
     //************************************************************************************************************************************************************************
+    Physics physics;
 
+    Vector3_double start;
+    Vector3 offset(.1f,0,0);
+
+    for (int i = 0; i < totalSpheres; ++i)
+    {
+        transforms[i].SetPosition(start.ToVector3());
+        physics.particles.push_back(start);
+        physics.particles[i].inverse_mass = 20.0f;
+        start = start + offset;
+    }
+
+    physics.particles[0].inverse_mass  = 0;
+
+    for (int i = 0; i < totalSpheres - 1; ++i)
+    {
+        physics.AddDistanceContraint(i,i+1,0); // or use 1e-8 from miles macklin paper video
+    }
+
+    GameTime time;
+    bool simulatePhysics = false;
 
     while (!window.ShouldCloseWindow())
     {
@@ -311,26 +371,23 @@ int main(int argc,char* argv[])
         yaw   += deltaX * sensitivity;
         pitch -= deltaY * sensitivity;
 
-        //std::cout << "Delta X " << deltaX << "  Delta Y " << deltaY << "  yaw " << yaw << "  pitch  " << pitch << std::endl;
+        if (time.deltaTime > 0 && simulatePhysics)
+        {
+            //std::cout << "Delta time: " << time.deltaTime << "  Current Position : " << physics.GetPosition(1).x << ", "<< physics.GetPosition(1).y << ", "<< physics.GetPosition(1).z << "\n";
+            physics.Update(time.deltaTime);
+        }
 
-        //transform_shotgun.SetRotationEuler(yaw,pitch,0);
-        //transform_revolver.SetRotationEuler(yaw,pitch,0);
-
-        //transforms[0].SetRotationEuler(yaw,pitch,0);
-        //transforms[1].SetRotationEuler(yaw,pitch,0);
-//
-        //transforms[0].SetPosition(x,y,z);
-        //transforms[1].SetPosition(x,y,z);
-        //spdlog::info(std::to_string(x) + "   " + std::to_string(y) + "  " + std::to_string(z));
-
-        //std::cout << transform_shotgun.rotation.x << "  " << transform_shotgun.rotation.y << "  " << transform_shotgun.rotation.z << "  " << transform_shotgun.rotation.w << "  "<<   "\n";
-        //transform_camera.SetPosition(0,0,targetDistance);
+        for (int i = 0; i < totalSpheres; ++i)
+        {
+            transforms[i].SetPosition(physics.GetPosition(i));
+        }
 
 
         if (focusCameraPressed)
         {
             targetPosition = Vector3(0);
             focusCameraPressed = false;
+            simulatePhysics = true;
         }
 
         panDisplacement = transform_camera.GetRight() * x  * panSpeed + transform_camera.GetUp() * y * panSpeed;
@@ -345,12 +402,11 @@ int main(int argc,char* argv[])
 
         //stagingBuffer_transforms.CopyData(transforms.data(),transformsBufferSize);
         //bufferManager.CopyBuffer(&stagingBuffer_transforms,&buffer_transforms);
-        //memcpy(bufferReference_transforms,transforms.data(),transformsBufferSize);
-        bufferReference_transforms[currentFrameIndex][0] = transforms[0];
-        bufferReference_transforms[currentFrameIndex][1] = transforms[1];
+
 
         renderer.AcquireImage();
 
+        memcpy(bufferReference_transforms[currentFrameIndex],transforms.data(),transformsBufferSize);
 
         //renderer.ResetComputeCommandBuffer();  // not necessary as we are using VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT
         renderer.BeginComputeCommandBuffer();

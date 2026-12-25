@@ -56,12 +56,14 @@ struct Transform
 		positionScale.z = z;
 	}
 
-	void SetPosition(Vector3& position)
+	void SetPosition(Vector3 position)
 	{
 		positionScale.x = position.x;
 		positionScale.y = position.y;
 		positionScale.z = position.z;
 	}
+
+
 
 	void SetScale(float scale)
 	{

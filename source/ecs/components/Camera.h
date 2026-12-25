@@ -20,7 +20,7 @@ struct Camera
 
     Camera()
     {
-        Update(60.0f,16.0/9.0f,.01f); // don't use 16/9 for aspect ratio as it will be seen as integer divide and will give zero
+        Update(45.0f,16.0/9.0f,.01f); // don't use 16/9 for aspect ratio as it will be seen as integer divide and will give zero
     }
 
     // fov = vertical fov in degrees | aspectRatio = width / height 16:9 | nearPlane = .1f or .01f

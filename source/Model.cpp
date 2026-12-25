@@ -35,7 +35,7 @@ void Model::LoadModel(const std::string& modelName)
     }
 
     Process(scene);
-    std::cout << "\nVertices: " + std::to_string(vertices.size()) + " \nIndices: " + std::to_string(indices.size()) + "\n";
+    //std::cout << "\nVertices: " + std::to_string(vertices.size()) + " \nIndices: " + std::to_string(indices.size()) + "\n";
 }
 
 void Model::Process(const aiScene* scene)
